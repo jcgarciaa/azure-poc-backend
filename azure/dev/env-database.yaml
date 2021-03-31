@@ -1,0 +1,67 @@
+---
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: poc-db
+  namespace: poc
+  labels:
+    name: poc-db
+    app: poc
+spec:
+  selector:
+    matchLabels:
+      name: poc-db
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        name: poc-db
+        app: poc
+    spec:
+      containers:
+      - name: poc-db
+        image: mysql:8.0.20
+        env:
+        - name: MYSQL_DATABASE
+          value: demo
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: poc-db-credentials
+              key: password
+        - name: MYSQL_USER
+          valueFrom:
+            secretKeyRef:
+              name: poc-db-credentials
+              key: username
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: poc-db-credentials
+              key: password
+        ports:
+        - containerPort: 3306
+        volumeMounts:
+        - name: poc-db-pv
+          mountPath: /var/lib/mysql
+      volumes:
+      - name: poc-db-pv
+        persistentVolumeClaim:
+          claimName: poc-db-pvc
+---
+kind: Service
+apiVersion: v1
+metadata:
+  name: poc-db
+  namespace: poc
+  labels:
+    name: poc-db
+    app: poc
+spec:
+  selector:
+    name: poc-db
+  ports:
+  - name: poc-db-port
+    port: 3000
+    targetPort: 3306

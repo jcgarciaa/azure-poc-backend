@@ -1,0 +1,67 @@
+---
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: turnera-db
+  namespace: #namespace-tbd
+  labels:
+    name: turnera-db
+    app: turnera
+spec:
+  selector:
+    matchLabels:
+      name: turnera-db
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        name: turnera-db
+        app: turnera
+    spec:
+      containers:
+      - name: turnera-db
+        image: mysql:8.0.20
+        env:
+        - name: MYSQL_DATABASE
+          value: #dbname-tbd
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: turnera-db-credentials
+              key: password
+        - name: MYSQL_USER
+          valueFrom:
+            secretKeyRef:
+              name: turnera-db-credentials
+              key: username
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: turnera-db-credentials
+              key: password
+        ports:
+        - containerPort: 3306
+        volumeMounts:
+        - name: turnera-db-pv
+          mountPath: /var/lib/mysql
+      volumes:
+      - name: turnera-db-pv
+        persistentVolumeClaim:
+          claimName: turnera-db-pvc
+---
+kind: Service
+apiVersion: v1
+metadata:
+  name: turnera-db
+  namespace: #namespace-tbd
+  labels:
+    name: turnera-db
+    app: turnera
+spec:
+  selector:
+    name: turnera-db
+  ports:
+  - name: turnera-db-port
+    port: #dbport-tbd
+    targetPort: 3306

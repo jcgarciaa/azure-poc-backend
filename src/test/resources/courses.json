@@ -1,0 +1,12 @@
+[
+  {
+	"id": "java-streams",
+	"name": "Java Streams",
+	"description": "Java Streams Description",
+	"topic": {
+	  "id": "java",
+	  "name": "Core Java",
+	  "description": "Core Java Description"
+	}
+  }
+]

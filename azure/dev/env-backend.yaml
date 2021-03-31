@@ -1,0 +1,59 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: poc-backend
+  namespace: poc
+  labels:
+    name: poc-backend
+    app: poc
+spec:
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      name: poc-backend
+  template:
+    metadata:
+      labels:
+        name: poc-backend
+        app: poc
+    spec:
+      containers:
+      - name: poc-backend
+        image: samplecr.azurecr.io/poc-backend
+        imagePullPolicy: Always
+        env:
+        - name: DB_HOST
+          value: poc-db
+        - name: DB_PORT
+          value: "3000"
+        - name: DB_NAME
+          value: demo
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: poc-db-credentials
+              key: username
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: poc-db-credentials
+              key: password
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: poc-backend
+  namespace: poc
+  labels:
+    name: poc-backend
+    app: poc
+spec:
+  selector:
+    name: poc-backend
+  ports:
+  - name: poc-backend-port
+    port: 3000
+    targetPort: 8080

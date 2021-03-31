@@ -1,0 +1,27 @@
+---
+kind: Namespace
+apiVersion: v1
+metadata:
+  name: #namespace-tbd
+---
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: turnera-db-pvc
+  namespace: #namespace-tbd
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: #size-tbd
+---
+kind: Secret
+apiVersion: v1
+metadata:
+  name: turnera-db-credentials
+  namespace: #namespace-tbd
+type: Opaque
+data:
+  username: #dbuser-tbd
+  password: #dbpass-tbd

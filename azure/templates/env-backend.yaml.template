@@ -1,0 +1,59 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: turnera-backend
+  namespace: #namespace-tbd
+  labels:
+    name: turnera-backend
+    app: turnera
+spec:
+  revisionHistoryLimit: #historylimit-tbd
+  selector:
+    matchLabels:
+      name: turnera-backend
+  template:
+    metadata:
+      labels:
+        name: turnera-backend
+        app: turnera
+    spec:
+      containers:
+      - name: turnera-backend
+        image: #image-tbd
+        imagePullPolicy: Always
+        env:
+        - name: DB_HOST
+          value: turnera-db
+        - name: DB_PORT
+          value: #dbport-tbd
+        - name: DB_NAME
+          value: #dbname-tbd
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: turnera-db-credentials
+              key: username
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: turnera-db-credentials
+              key: password
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: turnera-backend
+  namespace: #namespace-tbd
+  labels:
+    name: turnera-backend
+    app: turnera
+spec:
+  selector:
+    name: turnera-backend
+  ports:
+  - name: turnera-backend-port
+    port: #appport-tbd
+    targetPort: 8080
